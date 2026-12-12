@@ -1,0 +1,125 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.endlesssource.mediainterface",
+    "module": "windows",
+    "version": "26.4.2-dev-java-8",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.endlesssource.mediainterface",
+          "module": "core",
+          "version": {
+            "requires": "26.4.2-dev-java-8"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "windows-26.4.2-dev-java-8.jar",
+          "url": "windows-26.4.2-dev-java-8.jar",
+          "size": 352953,
+          "sha512": "7c68071078ffb5939ea037994a63b9e15cdf6b83c0ae1c553f5c9229a9134c7e6f52efba0fb63c190173d671358ba3b22c40f56dc9092b39a58ee42438a83594",
+          "sha256": "84b837290e2e2c8bf8930c2ca1a2525f7cce92795c4fb3817dbef3be637b6cee",
+          "sha1": "44e5e26d43ab25c06bec0758aca265289aec1e37",
+          "md5": "eb0c6eed16061db963edf149aa3def55"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "2.0.9"
+          }
+        },
+        {
+          "group": "org.endlesssource.mediainterface",
+          "module": "core",
+          "version": {
+            "requires": "26.4.2-dev-java-8"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "windows-26.4.2-dev-java-8.jar",
+          "url": "windows-26.4.2-dev-java-8.jar",
+          "size": 352953,
+          "sha512": "7c68071078ffb5939ea037994a63b9e15cdf6b83c0ae1c553f5c9229a9134c7e6f52efba0fb63c190173d671358ba3b22c40f56dc9092b39a58ee42438a83594",
+          "sha256": "84b837290e2e2c8bf8930c2ca1a2525f7cce92795c4fb3817dbef3be637b6cee",
+          "sha1": "44e5e26d43ab25c06bec0758aca265289aec1e37",
+          "md5": "eb0c6eed16061db963edf149aa3def55"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "windows-26.4.2-dev-java-8-sources.jar",
+          "url": "windows-26.4.2-dev-java-8-sources.jar",
+          "size": 339187,
+          "sha512": "badf113cfd730fc6d1c5fa45bc0066fcef25bdeb91cce3279d178d6797c61ff78c0b8e74810f30311bf09f9da14a80d5452da5d0bbfc39ab4581559f567e755f",
+          "sha256": "3c1413cde480b710c50d4f9536ba0987fd4d11ef6ff9ba8647ccbe91954e3dab",
+          "sha1": "9cb271eb65cd13aaa0fbefb1e6c4d7cd5270ec3c",
+          "md5": "abb54fb75ca6da6aab3f9506c36e5b63"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "windows-26.4.2-dev-java-8-javadoc.jar",
+          "url": "windows-26.4.2-dev-java-8-javadoc.jar",
+          "size": 84530,
+          "sha512": "ca88f6f950d5f58d2a22eeb9d1a5b701f01e7bcb27506e299290d679bcb234167985380f4c0d4c94bc2d2abe158b39c304fb4ec6e0b5996ee7e0ab34d4d8d157",
+          "sha256": "ac18f9d006b352255a678640b0a3c474aaf08a9e3ae6ed623e81002780f8c522",
+          "sha1": "2687d543377b9ab4d814141e898818d1975fe6a3",
+          "md5": "330143cc6979a05b154fd1af5d63117c"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.endlesssource.mediainterface",
+    "module": "macos",
+    "version": "26.4.2-dev-java-8",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.endlesssource.mediainterface",
+          "module": "core",
+          "version": {
+            "requires": "26.4.2-dev-java-8"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "macos-26.4.2-dev-java-8.jar",
+          "url": "macos-26.4.2-dev-java-8.jar",
+          "size": 229147,
+          "sha512": "e74a2ffa3d0c65f1ebfaef1c6a58a3cb308738a15133495d229192c64aeb9aa5aa24658da5489019020fc4ab3752d0eba714ce33653020f6455e20f059d22e47",
+          "sha256": "bf2ecacbe9d35932fa999702744f94445a902f82f09678deadb0d3344aa67ae1",
+          "sha1": "17fea4b1006202aad36e7c1a2445085882d22224",
+          "md5": "6d58fe34c188c4762517966fa67646c0"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 8,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.slf4j",
+          "module": "slf4j-api",
+          "version": {
+            "requires": "2.0.9"
+          }
+        },
+        {
+          "group": "org.endlesssource.mediainterface",
+          "module": "core",
+          "version": {
+            "requires": "26.4.2-dev-java-8"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "macos-26.4.2-dev-java-8.jar",
+          "url": "macos-26.4.2-dev-java-8.jar",
+          "size": 229147,
+          "sha512": "e74a2ffa3d0c65f1ebfaef1c6a58a3cb308738a15133495d229192c64aeb9aa5aa24658da5489019020fc4ab3752d0eba714ce33653020f6455e20f059d22e47",
+          "sha256": "bf2ecacbe9d35932fa999702744f94445a902f82f09678deadb0d3344aa67ae1",
+          "sha1": "17fea4b1006202aad36e7c1a2445085882d22224",
+          "md5": "6d58fe34c188c4762517966fa67646c0"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "macos-26.4.2-dev-java-8-sources.jar",
+          "url": "macos-26.4.2-dev-java-8-sources.jar",
+          "size": 215632,
+          "sha512": "7536ca26c0fd308153a081f2e5498c02f96114b105dc0c08f109cee76aa05187083277c6d6f822e40e92230f78e2013ebba0f60ed8306fcb9a4c57e4941136de",
+          "sha256": "c5f9ecb6ce04a4d4053e2525942f5c84d9b0a39f36d8dd4fc453cbe2754101aa",
+          "sha1": "e4943516f165671e1a15a91f7a6e9e6fe856397f",
+          "md5": "3fc0d341ed5ab0ad4cc34fd2d2b99ade"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "macos-26.4.2-dev-java-8-javadoc.jar",
+          "url": "macos-26.4.2-dev-java-8-javadoc.jar",
+          "size": 80914,
+          "sha512": "0db86a33ecb8862fba2aa83b9798d3704ed12dc187f92148adee19ec8dfbdabc6799fdc8575da44df1f6089df01a0562dc8f43ccb7e8a57840147963dc44b372",
+          "sha256": "9e88908dea730ef12b37e88a88e6e1025e8e00805c50685103d334b119dcdae8",
+          "sha1": "222af9bb27093591c2c30de0ed3e6fd25a7b32cf",
+          "md5": "b5c3c58fe3e6865ff5eaccae141d169d"
+        }
+      ]
+    }
+  ]
+}
