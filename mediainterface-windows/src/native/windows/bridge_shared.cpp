@@ -1,9 +1,6 @@
 #include "bridge_shared.h"
 
-#include <atomic>
-#include <chrono>
 #include <sstream>
-#include <thread>
 #include <unordered_set>
 
 bool g_eventDriven = true;
@@ -125,17 +122,26 @@ int64_t millis_to_ticks(int64_t millis) {
     return millis * 10000;
 }
 
-// Set to true after the first successful RequestAsync() call. Once warm,
-// the factory stays accessible and we skip the thread-based slow path.
-static std::atomic<bool> g_factory_warm{false};
-
 // The SMTC manager is a long-lived live object: GetSessions() on it always
 // reflects the current set of sessions. Requesting a fresh one on every native
 // call (RequestAsync().get() per playbackState/capabilities/nowPlaying poll,
 // per session, per second) hammered the WinRT activation broker and leaked
 // OS-side handles over multi-hour sessions. Request once, cache, reuse.
 static std::mutex g_managerMutex;
-static std::optional<GlobalSystemMediaTransportControlsSessionManager> g_cachedManager;
+static std::mutex g_requestMutex;
+
+template <typename T>
+static T& never_destroyed() {
+    static T* value = new T();
+    return *value;
+}
+
+static auto& g_cachedManager = never_destroyed<std::optional<GlobalSystemMediaTransportControlsSessionManager>>();
+
+static std::optional<GlobalSystemMediaTransportControlsSessionManager> cached_manager() {
+    std::lock_guard<std::mutex> lock(g_managerMutex);
+    return g_cachedManager;
+}
 
 void invalidate_manager_cache() {
     std::lock_guard<std::mutex> lock(g_managerMutex);
@@ -143,49 +149,24 @@ void invalidate_manager_cache() {
 }
 
 std::optional<GlobalSystemMediaTransportControlsSessionManager> request_manager_safe(JNIEnv* env) {
-    // Cache hit: hand back a copy (COM AddRef — cheap, safe from any MTA thread).
-    {
-        std::lock_guard<std::mutex> lock(g_managerMutex);
-        if (g_cachedManager.has_value()) {
-            return g_cachedManager;
-        }
+    if (auto cached = cached_manager()) {
+        return cached;
     }
 
-    // Fast path: factory already warmed up, request directly (cache was
-    // invalidated after a failure — re-request and re-cache).
-    if (g_factory_warm.load(std::memory_order_acquire)) {
-        try {
-            auto manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync().get();
-            std::lock_guard<std::mutex> lock(g_managerMutex);
-            g_cachedManager = manager;
-            return g_cachedManager;
-        } catch (...) {
-            return std::nullopt;
-        }
+    std::lock_guard<std::mutex> requestLock(g_requestMutex);
+    if (auto cached = cached_manager()) {
+        return cached;
     }
 
-    // Cold path: run RequestAsync() on a dedicated Win32 thread so that
-    // __try/__except can catch the cold-boot AV without JVM frames interfering.
-    constexpr int kMaxAttempts = 3;
-    constexpr auto kRetryDelay = std::chrono::milliseconds(750);
-    for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
-        if (attempt > 0) {
-            trace_native(env, std::string("request_manager_safe: retry attempt=") + std::to_string(attempt));
-            std::this_thread::sleep_for(kRetryDelay);
-        }
-        trace_native(env, std::string("request_manager_safe: cold attempt=") + std::to_string(attempt));
-        GlobalSystemMediaTransportControlsSessionManager manager{nullptr};
-        if (smtc_try_request_manager(&manager, env)) {
-            g_factory_warm.store(true, std::memory_order_release);
-            trace_native(env, "request_manager_safe: factory warmed, success");
-            std::lock_guard<std::mutex> lock(g_managerMutex);
-            g_cachedManager = manager;
-            return g_cachedManager;
-        }
-        trace_native(env, std::string("request_manager_safe: failed attempt=") + std::to_string(attempt));
+    GlobalSystemMediaTransportControlsSessionManager manager{nullptr};
+    if (!smtc_try_request_manager(&manager)) {
+        trace_native(env, "request_manager_safe: manager unavailable");
+        return std::nullopt;
     }
-    trace_native(env, "request_manager_safe: all attempts failed, returning nullopt");
-    return std::nullopt;
+    trace_native(env, "request_manager_safe: manager cached");
+    std::lock_guard<std::mutex> lock(g_managerMutex);
+    g_cachedManager = manager;
+    return manager;
 }
 
 std::optional<GlobalSystemMediaTransportControlsSession> find_session(const std::string& sessionId, JNIEnv* env) {

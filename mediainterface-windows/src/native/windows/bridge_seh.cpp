@@ -1,10 +1,11 @@
 #include "bridge_shared.h"
 #include <Windows.h>
+#include <algorithm>
 #include <atomic>
 #include <new>
 
 // ---------------------------------------------------------------------------
-// Dedicated Win32 thread for the cold-boot RequestAsync() call.
+// Dedicated Win32 thread for the RequestAsync() call.
 //
 // On the first launch after a reboot, the WinRT activation broker may not
 // have finished its one-time factory initialisation for the SMTC reader API.
@@ -20,11 +21,8 @@
 //   2. __try/__except   in request_thread — handles raw SEH faults (AV, stowed
 //                                          exception, etc.) that bypass C++.
 //
-// Once the factory has warmed up successfully once, request_manager_safe()
-// switches to direct calls with no thread-creation overhead.
-//
-// RequestCtx is heap-allocated with a two-party refcount so that a 5-second
-// timeout in the caller cannot cause a use-after-free: whichever side
+// RequestCtx is heap-allocated with a two-party refcount so that abandoning a
+// request in the caller cannot cause a use-after-free: whichever side
 // (caller or worker) releases last also frees the context.
 // ---------------------------------------------------------------------------
 
@@ -84,38 +82,61 @@ static DWORD WINAPI request_thread(LPVOID param) noexcept {
     return 0;
 }
 
-bool smtc_try_request_manager(GlobalSystemMediaTransportControlsSessionManager* out,
-                              JNIEnv* /*env*/) noexcept {
+static RequestCtx* start_request() noexcept {
     auto* ctx = new (std::nothrow) RequestCtx;
-    if (!ctx) return false;
+    if (!ctx) return nullptr;
 
     ctx->done_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    if (!ctx->done_event) {
-        delete ctx;
-        return false;
-    }
-
-    HANDLE thread = CreateThread(nullptr, 0, request_thread, ctx, 0, nullptr);
+    HANDLE thread = ctx->done_event
+            ? CreateThread(nullptr, 0, request_thread, ctx, 0, nullptr)
+            : nullptr;
     if (!thread) {
-        CloseHandle(ctx->done_event);
+        if (ctx->done_event) CloseHandle(ctx->done_event);
         delete ctx;
+        return nullptr;
+    }
+    CloseHandle(thread);
+    return ctx;
+}
+
+static constexpr DWORD kRequestWaitMs = 5000;
+static constexpr ULONGLONG kAbandonPendingAfterMs = 5 * 60 * 1000;
+static constexpr ULONGLONG kMinRetryDelayMs = 750;
+static constexpr ULONGLONG kMaxRetryDelayMs = 60 * 1000;
+
+static RequestCtx* g_pendingRequest = nullptr;
+static ULONGLONG g_pendingSince = 0;
+static ULONGLONG g_retryDelayMs = kMinRetryDelayMs;
+static ULONGLONG g_nextRequestAt = 0;
+
+bool smtc_try_request_manager(GlobalSystemMediaTransportControlsSessionManager* out) noexcept {
+    const ULONGLONG now = GetTickCount64();
+    if (g_pendingRequest && now - g_pendingSince >= kAbandonPendingAfterMs) {
+        ctx_release(g_pendingRequest);
+        g_pendingRequest = nullptr;
+    }
+
+    DWORD waitMs = 0;
+    if (!g_pendingRequest) {
+        if (now < g_nextRequestAt) return false;
+        g_pendingRequest = start_request();
+        if (!g_pendingRequest) return false;
+        g_pendingSince = now;
+        waitMs = kRequestWaitMs;
+    }
+    if (WaitForSingleObject(g_pendingRequest->done_event, waitMs) != WAIT_OBJECT_0) {
         return false;
     }
-    // We don't need the thread handle; the event provides synchronisation.
-    CloseHandle(thread);
 
-    // 5-second timeout covers worst-case cold-boot broker initialisation.
-    // If the wait succeeds (WAIT_OBJECT_0), the happens-before edge from
-    // SetEvent guarantees visibility of ctx->success and ctx->result.
-    // If the wait times out, the worker may still be running — the refcount
-    // on ctx ensures the worker can safely finish without a use-after-free.
-    bool ok = (WaitForSingleObject(ctx->done_event, 5000) == WAIT_OBJECT_0)
-              && ctx->success;
-
+    const bool ok = g_pendingRequest->success;
     if (ok) {
-        *out = std::move(ctx->result);
+        *out = std::move(g_pendingRequest->result);
+        g_retryDelayMs = kMinRetryDelayMs;
+    } else {
+        g_nextRequestAt = GetTickCount64() + g_retryDelayMs;
+        g_retryDelayMs = (std::min)(g_retryDelayMs * 2, kMaxRetryDelayMs);
     }
-
-    ctx_release(ctx);
+    ctx_release(g_pendingRequest);
+    g_pendingRequest = nullptr;
     return ok;
 }
